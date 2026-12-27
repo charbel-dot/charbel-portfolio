@@ -8,13 +8,6 @@ type Line = { id: number; kind: 'in' | 'out'; text: string }
 let lineId = 0
 const line = (kind: Line['kind'], text: string): Line => ({ id: ++lineId, kind, text })
 
-const ANCHORS: Record<string, string> = {
-  services: 'services',
-  work: 'work',
-  about: 'about',
-  contact: 'contact',
-}
-
 /** The live thing: a real terminal on the desk's monitor. */
 export default function Terminal({ onClose }: { onClose: () => void }) {
   const { t, lang } = useLang()
@@ -53,7 +46,7 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
 
   const goTo = (id: string) => {
     onClose()
-    window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 250)
+    window.setTimeout(() => document.getElementById(id)?.scrollIntoView(), 250)
   }
 
   const run = (raw: string) => {
@@ -95,7 +88,7 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
       case 'services':
       case 'work':
         setLines((l) => [...l, echo, ...out([T.opening(name)])])
-        return goTo(ANCHORS[name])
+        return goTo(name)
       default:
         return setLines((l) => [...l, echo, line('out', T.unknown(name))])
     }
@@ -120,7 +113,7 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
       hIndex.current = i
       setValue(i >= 0 ? h[i] : '')
     } else if (e.key === 'Tab') {
-      const opts = ['help', 'whoami', 'services', 'work', 'about', 'contact', 'status', 'time', 'hire', 'clear', 'exit']
+      const opts = ['help', 'whoami', 'services', 'work', 'about', 'contact', 'status', 'time', 'hire', 'whatsapp', 'clear', 'exit']
       const m = opts.filter((o) => o.startsWith(value.toLowerCase()))
       if (value && m.length === 1) {
         e.preventDefault()
@@ -129,14 +122,14 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
     }
   }
 
-  const chips = ['whoami', 'services', 'work', 'contact', 'hire']
+  const chips = ['whoami', 'services', 'work', 'contact', 'hire', 'whatsapp']
 
   return (
     <dialog
       open
       className="term"
       aria-label={T.title}
-      data-ui
+      translate="no"
       dir="ltr"
     >
       <div className="term-bar">

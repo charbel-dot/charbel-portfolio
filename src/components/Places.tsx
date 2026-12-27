@@ -5,7 +5,7 @@ import { useReveal } from '../lib/hooks'
 /** Lebanon, where the work is done: three real pictures, credited in the footer. */
 export default function Places() {
   const { t } = useLang()
-  const ref = useReveal<HTMLElement>(0.12)
+  const ref = useReveal<HTMLElement>()
   const p = t.places
   const s = (i: number) => ({ '--i': i }) as CSSProperties
   return (

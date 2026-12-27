@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+
+declare const __BUILD_DAY__: string
+
+const never = () => () => {}
+/** False in prerendered HTML and while hydrating it, true from then on. */
+export const useHydrated = () => useSyncExternalStore(never, () => true, () => false)
 
 /** The time in Beirut, refreshed every 20 seconds. */
 export function useBeirutTime() {
@@ -7,7 +13,7 @@ export function useBeirutTime() {
     const id = window.setInterval(() => setNow(new Date()), 20_000)
     return () => window.clearInterval(id)
   }, [])
-  return now
+  return useHydrated() ? now : new Date(__BUILD_DAY__)
 }
 
 const BEIRUT = new Intl.DateTimeFormat('en-GB', {
@@ -50,7 +56,7 @@ export function usePrefersReducedMotion() {
  * `data-reveal` rise in, staggered by their `--i`. Content is visible when
  * scripts are off (the hidden state only exists under `html.js`).
  */
-export function useReveal<T extends HTMLElement>(threshold = 0.18) {
+export function useReveal<T extends HTMLElement>() {
   const ref = useRef<T>(null)
   useEffect(() => {
     const el = ref.current
@@ -68,10 +74,11 @@ export function useReveal<T extends HTMLElement>(threshold = 0.18) {
           }
         }
       },
-      { threshold, rootMargin: '0px 0px -8% 0px' },
+      // no threshold: a tall section on a short screen could never reach a fraction of its height
+      { rootMargin: '0px 0px -18% 0px' },
     )
     io.observe(el)
     return () => io.disconnect()
-  }, [threshold])
+  }, [])
   return ref
 }

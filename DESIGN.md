@@ -2,20 +2,28 @@
 
 ## Idea
 
-The name as a monument: "Charbel Nasseh" runs margin to margin under a live 3D model of his desk,
-with a photograph of Beirut set into the space between the two words. The desk is where the
-websites and servers get built, so the room is the portfolio's centrepiece and its one live thing:
-click the monitor (or "Use my terminal") and type real commands.
+The name as a monument, with the room standing in front of it. The hero is one whole field of mint; "Charbel Nasseh"
+runs margin to margin across it and a live 3D model of his studio covers the foot of the letters. The room is where the
+websites and servers get built, so it is the portfolio's centrepiece: click the monitor (or "Use my terminal") and type
+real commands.
 
-The room follows the time in Beirut: the wall clock shows the real hour, the window sky changes,
-and the desk lamp switches on in the evening.
+The room follows the time in Beirut: the clock shows the real hour, the sun or moon crosses the window, the city lights
+come on, and the lamp, neon and string lights take over in the evening.
 
 ## The room
 
-Every object is a place to go: hover shows its name and what it does, a click flies the camera to it and opens
-a card beside it (a bottom sheet on phones). The same objects are listed as buttons beside the room, so everything
-works from the keyboard. The character types, nods to his music, sips coffee, uses the mouse, stretches, thinks,
-turns to face the visitor and waves when greeted. A still poster of the room shows until the live scene starts.
+A studio in Lebanon: a triple-arched stone window over the city, the mountain and the sea; a cedar-green slatted wall;
+oak, brass and terracotta. Every object is a place to go: hover shows its name, a click flies the camera to it and opens a
+card beside it (a bottom sheet on phones). The same objects are listed as buttons, so everything works from the keyboard.
+The developer types, sips coffee, stretches, and turns to face the visitor; the cat wakes to watch the pointer.
+A transparent still of the room shows until the live scene starts, and stays if WebGL is unavailable.
+"Pause motion" holds the room still.
+
+## The cursor
+
+A mint companion trails the real cursor (which always stays). The pointer is a light: it lights the room, lights up the
+dimmed work screens, and floods the contact rows from where it enters. Buttons lean towards it.
+Mouse only; off for touch and reduced motion.
 
 ## Tokens
 
@@ -26,12 +34,15 @@ turns to face the visitor and waves when greeted. A still poster of the room sho
 | Ink `--ink` | `#232323` | `#ededed` |
 | Muted `--muted` | `#6b6b6b` | `#a3a3a3` |
 | Accent `--accent` | `#a1ffcb` | `#a1ffcb` |
+| Hero field `--hero-field` | `#a1ffcb` | `#12302a` |
+| Hero name `--hero-name` | `#232323` | `#a1ffcb` |
+| Text on a hovered control `--on-ink` | `#a1ffcb` | `#141514` |
 
-Mint is used as whole fields only: the primary button, the "Say hello" band, the rug, the headphones.
+Mint is used as whole fields only: the hero, the primary button, the "Say hello" band, the rug, the headphones.
 
 ## Type
 
-One family, Switzer (400/500/600); IBM Plex Sans Arabic for Arabic. Display at 10.6vw, tracking -0.045em.
+One family, Switzer (400/500/600); IBM Plex Sans Arabic for Arabic. The hero name at 14.1vw (26vw stacked on phones, 13vw / 30vw in Arabic); work titles at 10.6vw.
 Steps: small, body, lead, head, display. No monospace except inside the working terminal.
 
 ## Rules kept
@@ -41,5 +52,5 @@ or index numbers. Square image corners; buttons fully round. Equal outer margins
 
 ## Motion
 
-Signature: the photograph in the name opens like a shutter. Sections rise in, staggered.
-Work titles tear at the seam while scrolling. Everything respects `prefers-reduced-motion`.
+Signature: the name climbs up from behind the room, and tears in two as the page scrolls away, the way the work titles do.
+Switching theme opens a circle from the button; switching language crossfades. Photographs drift slowly while scrolling. Everything respects `prefers-reduced-motion`.

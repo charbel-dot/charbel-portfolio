@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { ThemeContext, type Theme } from './theme-context'
 
 const systemDark = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches
@@ -14,6 +15,8 @@ function stored(): Theme | null {
   }
 }
 
+const useThemeEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect
+
 /** Follows the system until the visitor picks; their pick is remembered. */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [choice, setChoice] = useState<Theme | null>(stored)
@@ -27,16 +30,26 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => mq.removeEventListener('change', on)
   }, [])
 
-  useEffect(() => {
+  // layout effect: a view transition photographs the page right after the state is flushed
+  useThemeEffect(() => {
     const root = document.documentElement
     root.dataset.theme = theme
     root.style.colorScheme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#141514' : '#ffffff')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#12302a' : '#a1ffcb')
   }, [theme])
 
-  const toggle = useCallback(() => {
+  const toggle = useCallback((from: Element) => {
     const next: Theme = theme === 'dark' ? 'light' : 'dark'
-    setChoice(next)
+    const root = document.documentElement
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const r = from.getBoundingClientRect()
+      root.style.setProperty('--wx', `${r.x + r.width / 2}px`)
+      root.style.setProperty('--wy', `${r.y + r.height / 2}px`)
+      root.classList.add('theme-wipe')
+      document
+        .startViewTransition(() => flushSync(() => setChoice(next)))
+        .finished.finally(() => root.classList.remove('theme-wipe'))
+    } else setChoice(next)
     try {
       localStorage.setItem('theme', next)
     } catch {

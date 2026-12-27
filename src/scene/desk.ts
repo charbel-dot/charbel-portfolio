@@ -19,6 +19,9 @@ export type DeskOptions = {
 
 type View = { pos: THREE.Vector3; look: THREE.Vector3; fov: number }
 
+/** Aspect ratio of the posters, and the room's field of view at that ratio. */
+const FRAME = 1.2
+const ROOM_FOV = 27.5
 const HIGHLIGHT = new THREE.Color(C.mint)
 
 export class DeskScene {
@@ -28,7 +31,7 @@ export class DeskScene {
   private anim: Animator
   private host: HTMLElement
   private opts: DeskOptions
-  private clock = new THREE.Clock()
+  private last = 0
   private raf = 0
   private running = false
   private started = false
@@ -42,6 +45,11 @@ export class DeskScene {
   private pointerTarget = new THREE.Vector2()
   private ray = new THREE.Raycaster()
   private hovered: SpotId | null = null
+  private torchAt = new THREE.Vector3(0, 1.2, 0)
+  private torchOn = 0
+  /** Pixels of canvas above the stage: empty at rest, filled when flown in to an object. */
+  private headroom = 0
+  private catAwake = 0
   private t = 0
   private lastMove = -10
   private swivel = 0
@@ -75,10 +83,10 @@ export class DeskScene {
     })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, light ? 1.5 : 1.75))
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping
+    this.renderer.toneMapping = THREE.NeutralToneMapping
     this.renderer.toneMappingExposure = 1.05
     this.renderer.shadowMap.enabled = true
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    this.renderer.shadowMap.type = THREE.PCFShadowMap
     this.renderer.setClearColor(0x000000, 0)
     const canvas = this.renderer.domElement
     canvas.setAttribute('aria-hidden', 'true')
@@ -120,6 +128,8 @@ export class DeskScene {
     }
     if (this.disposed) return
     this.started = true
+    // a held room still shows a terminal in mid-session, not a blank monitor
+    if (this.opts.reducedMotion) for (let i = 0; i < 210; i++) this.room.terminal.tick(1 / 30, 1)
     this.renderOnce()
     this.syncLoop()
   }
@@ -129,9 +139,10 @@ export class DeskScene {
   setDark(dark: boolean) {
     this.opts.dark = dark
     const s = this.room.surfaces
-    s.wall.color.setHex(dark ? 0x2b2d2c : C.wall)
-    s.side.color.setHex(dark ? 0x242625 : C.wallSide)
-    s.floor.color.setHex(dark ? 0x1d1f1e : C.floor)
+    s.wall.color.setHex(dark ? 0x5d6b64 : C.wall)
+    s.side.color.setHex(dark ? 0x1f5641 : C.wallSide)
+    s.slat.color.setHex(dark ? 0x194a37 : C.slat)
+    s.floor.color.setHex(dark ? 0x7d7468 : 0xffffff)
     s.plinth.color.setHex(dark ? 0x0b0c0b : C.plinth)
     this.setHour(this.hour)
   }
@@ -145,14 +156,26 @@ export class DeskScene {
     const night = hour < 5.5 || hour >= 19.5
     const dawn = hour >= 5.5 && hour < 8
     const dusk = hour >= 17.5 && hour < 19.5
-    r.sky.color.setHex(night ? 0x1d2b3b : dawn ? 0xf3c9a6 : dusk ? 0xf0a77e : 0xbfe3f5)
-    r.skyline.color.setHex(night ? 0x3b4d60 : dusk ? 0x8a6f68 : 0x9fb3bf)
+    r.sky.color.setHex(night ? 0x16263d : dawn ? 0xf8d3b0 : dusk ? 0xf4a878 : 0xa9dcf5)
+    r.skyline.color.setHex(night ? 0x2b3d55 : dusk || dawn ? 0xa07a72 : 0xe9eff0)
+    r.hills.color.setHex(night ? 0x203149 : dusk || dawn ? 0xc78f7c : 0x8fbcb4)
+    r.sea.color.setHex(night ? 0x1c3a55 : dusk || dawn ? 0xb9807a : 0x4fa3bd)
+    r.cityLights.opacity = night ? 0.95 : dusk || dawn ? 0.55 : 0
+    // the sun crosses the arches by day, the moon by night
+    const across = night ? ((hour + 24 - 19.5) % 24) / 10 : (hour - 5.5) / 14
+    r.orb.position.x = lerp(-0.72, 0.72, across)
+    r.orb.position.y = 0.05 + Math.sin(across * Math.PI) * 0.45
+    r.orb.material.color.setHex(night ? 0xf4f1e2 : dusk || dawn ? 0xffe0a6 : 0xfff3b8)
     r.clouds.forEach((c) => ((c.material as THREE.MeshBasicMaterial).opacity = night ? 0.12 : 0.9))
-    r.sun.intensity = (night ? 0.55 : dawn || dusk ? 1.5 : 2.3) * (dark ? 0.6 : 1)
-    r.sun.color.setHex(night ? 0xaac4ff : dusk ? 0xffc59a : 0xffffff)
-    r.hemi.intensity = night ? 0.75 : dark ? 0.9 : 1.4
-    r.hemi.color.setHex(dark ? 0xc9d6e8 : 0xffffff)
-    r.hemi.groundColor.setHex(dark ? 0x1a1a1a : 0xd8d8d8)
+    const dim = dark || night
+    r.sun.intensity = dark ? 0.5 : night ? 1.5 : dawn || dusk ? 2 : 2.4
+    r.sun.color.setHex(dim ? 0xb9ccff : dusk || dawn ? 0xffd2a8 : 0xfff6e6)
+    r.hemi.intensity = dark ? 1.25 : night ? 1.7 : 1.9
+    r.hemi.color.setHex(dark ? 0xb4c8e0 : 0xffffff)
+    r.hemi.groundColor.setHex(dark ? 0x24302b : 0xe4d6c2)
+    r.neon.mat.emissiveIntensity = dim ? 1.7 : 0.75
+    r.neon.light.intensity = dark ? 2.4 : night ? 1 : 0.3
+    r.fairy.emissiveIntensity = dim ? 2 : 0.5
     this.applyLamp()
     r.screenMat.emissiveIntensity = night ? 1.25 : 0.9
     r.screenMat.userData.base = r.screenMat.emissiveIntensity
@@ -173,6 +196,13 @@ export class DeskScene {
       if (id === 'charbel') this.anim.play('wave')
     } else this.focusTarget = 0
     if (this.opts.reducedMotion) this.focus = this.focusTarget
+    this.syncLoop()
+    if (!this.running) this.renderOnce()
+  }
+
+  /** Hold the room still: the visitor paused it, or prefers reduced motion. */
+  setStill(still: boolean) {
+    this.opts.reducedMotion = still
     this.syncLoop()
     if (!this.running) this.renderOnce()
   }
@@ -260,6 +290,10 @@ export class DeskScene {
     this.lastMove = this.t
     if (e.pointerType === 'touch') return
     const id = this.pick(e)
+    // the pointer carries a light: float it just in front of whatever surface it is over
+    const wall = this.ray.intersectObjects(this.room.shell)[0]
+    if (wall) this.torchAt.copy(wall.point).addScaledVector(this.ray.ray.direction, -0.55)
+    this.torchOn = wall ? 1 : 0
     if (id !== this.hovered) {
       this.highlight(this.hovered, false)
       this.highlight(id, true)
@@ -267,13 +301,14 @@ export class DeskScene {
       this.renderer.domElement.style.cursor = id ? 'pointer' : ''
       if (!this.running) this.renderOnce()
     }
-    const r = this.host.getBoundingClientRect()
+    const r = (this.host.offsetParent ?? this.host).getBoundingClientRect() // the label is placed in the stage, not the taller canvas
     this.opts.onHover?.(id, e.clientX - r.left, e.clientY - r.top)
   }
 
   private onPointerLeave = () => {
     this.highlight(this.hovered, false)
     this.hovered = null
+    this.torchOn = 0
     this.renderer.domElement.style.cursor = ''
     this.opts.onHover?.(null, 0, 0)
   }
@@ -295,7 +330,7 @@ export class DeskScene {
         if (mm.userData.hl === undefined) mm.userData.hl = { c: mm.emissive.clone(), i: mm.emissiveIntensity }
         if (on) {
           mm.emissive.copy(HIGHLIGHT)
-          mm.emissiveIntensity = 0.16
+          mm.emissiveIntensity = 0.1
         } else {
           mm.emissive.copy(mm.userData.hl.c)
           mm.emissiveIntensity = mm.userData.hl.i
@@ -309,7 +344,7 @@ export class DeskScene {
     const should = this.started && !this.disposed && this.visible && document.visibilityState === 'visible' && animating
     if (should && !this.running) {
       this.running = true
-      this.clock.getDelta()
+      this.last = performance.now()
       this.raf = requestAnimationFrame(this.loop)
     } else if (!should && this.running) {
       this.running = false
@@ -323,35 +358,41 @@ export class DeskScene {
     if (!w || !h) return
     this.renderer.setSize(w, h, false)
     this.camera.aspect = w / h
+    this.headroom = Math.max(0, -this.host.offsetTop)
     this.camera.updateProjectionMatrix()
     if (!this.running) this.renderOnce()
   }
 
   private placeCamera(dt: number) {
-    const aspect = this.camera.aspect
-    const dist = aspect < 0.8 ? 14.5 : aspect < 1.2 ? 11.6 : 9.6
+    const dist = 12
+    // the whole room always fits: by height on wide stages, by width on narrow ones.
+    // The posters are captured at FRAME, so a contained poster and the live room line up.
+    const h = this.host.clientHeight
+    const w = this.host.clientWidth
+    const well = Math.max(1, h - this.headroom)
+    const fit = (Math.max(1, (FRAME * well) / w) * h) / well
+    const roomFov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(ROOM_FOV / 2)) * fit))
     const px = this.opts.reducedMotion ? 0 : this.pointer.x
     const py = this.opts.reducedMotion ? 0 : this.pointer.y
-    const az = 0.68 + px * 0.12
+    const az = 0.68 + px * 0.2
     const el = 0.42 + py * 0.05
     const orbit = new THREE.Vector3(Math.sin(az) * Math.cos(el) * dist, Math.sin(el) * dist + 1.2, Math.cos(az) * Math.cos(el) * dist)
-    const orbitLook = new THREE.Vector3(0, 0.95, -0.25)
+    const orbitLook = new THREE.Vector3(-0.08, 0.98, -0.1)
     const f = easeInOut(this.focus)
     const v = this.targetView
     const pos = v ? orbit.clone().lerp(v.pos, f) : orbit
     const look = v ? orbitLook.clone().lerp(v.look, f) : orbitLook
     this.camera.position.copy(pos)
     this.camera.lookAt(look)
-    this.camera.fov = lerp(26, v?.fov ?? 26, f)
+    this.camera.fov = lerp(roomFov, v?.fov ?? roomFov, f)
 
     // leave room for the card: shift the picture away from it
     const goal = this.panel && this.focusTarget ? 1 : 0
     this.offset = this.opts.reducedMotion ? goal : damp(this.offset, goal, 4, dt)
-    const w = this.host.clientWidth
-    const h = this.host.clientHeight
-    if (this.offset > 0.001 && w && h) {
+    const drop = (this.headroom / 2) * (1 - f)
+    if ((this.offset > 0.001 || drop) && w && h) {
       const ox = this.panel === 'right' ? w * 0.2 * this.offset : 0
-      const oy = this.panel === 'bottom' ? h * 0.08 * this.offset : 0
+      const oy = this.panel === 'bottom' ? h * 0.08 * this.offset : -drop
       this.camera.setViewOffset(w, h, ox, oy, w, h)
     } else this.camera.clearViewOffset()
     this.camera.updateProjectionMatrix()
@@ -412,8 +453,8 @@ export class DeskScene {
     // clouds drift across the window and wrap
     r.clouds.forEach((c) => {
       c.position.x += c.userData.speed * dt
-      if (c.position.x > 0.55) c.position.x = -0.55
-      const edge = Math.min(1, (0.55 - Math.abs(c.position.x)) / 0.15)
+      if (c.position.x > 0.9) c.position.x = -0.9
+      const edge = Math.min(1, (0.9 - Math.abs(c.position.x)) / 0.15)
       ;(c.material as THREE.MeshBasicMaterial).opacity = edge * (this.hour < 5.5 || this.hour >= 19.5 ? 0.12 : 0.9)
     })
 
@@ -435,6 +476,19 @@ export class DeskScene {
       this.phoneLit -= dt
       if (this.phoneLit <= 0) r.phoneScreen.draw(false)
     }
+
+    r.torch.position.lerp(this.torchAt, 1 - Math.exp(-9 * dt))
+    r.torch.intensity = damp(r.torch.intensity, this.torchOn * (this.opts.dark ? 5 : 2.2), 6, dt)
+
+    // the cat breathes, flicks its tail, and wakes to watch the pointer
+    const c = r.cat
+    this.catAwake = damp(this.catAwake, t - this.lastMove < 4 || this.beanKick > 0 ? 1 : 0, 3, dt)
+    c.body.scale.y = 0.62 + Math.sin(t * 1.7) * 0.018
+    c.tail.rotation.y = Math.sin(t * 1.1) * 0.12 + Math.sin(t * 6) * 0.12 * this.catAwake * Math.max(0, Math.sin(t * 0.7))
+    c.head.rotation.y = damp(c.head.rotation.y, this.pointer.x * 0.9 * this.catAwake, 5, dt)
+    c.head.rotation.x = damp(c.head.rotation.x, lerp(0.35, -0.1 - this.pointer.y * 0.35, this.catAwake), 5, dt)
+    const blink = Math.sin(t * 0.9) > 0.985 ? 0.1 : 1
+    c.eyes.forEach((e) => (e.scale.y = lerp(0.12, 1.1 * blink, this.catAwake)))
 
     // plants and the beanbag spring back after a poke
     this.plantKick = Math.max(0, this.plantKick - dt * 0.8)
@@ -463,7 +517,9 @@ export class DeskScene {
 
   private loop = () => {
     if (!this.running) return
-    const dt = Math.min(this.clock.getDelta(), 0.05)
+    const time = performance.now()
+    const dt = Math.min((time - this.last) / 1000, 0.05)
+    this.last = time
     if (!this.opts.reducedMotion) this.animate(dt)
     this.focus = this.opts.reducedMotion ? this.focusTarget : damp(this.focus, this.focusTarget, 3.2, dt)
     if (Math.abs(this.focus - this.focusTarget) < 0.001) {

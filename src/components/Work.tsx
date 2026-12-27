@@ -49,17 +49,15 @@ export default function Work() {
 
   return (
     <section className="work" id="work" aria-labelledby="work-h">
+      <h2 id="work-h" className="section-h work-h">
+        {t.work.heading}
+      </h2>
       <div className="work-list" ref={listRef}>
-        {t.work.projects.map((p, i) => {
+        {t.work.projects.map((p) => {
           const [a, b] = Panes({ id: p.id, sample: t.work.sample })
           return (
             <article className={`work-item work-${p.id}`} key={p.id} aria-labelledby={`work-${p.id}-t`}>
               <div className="work-stage">
-                {i === 0 && (
-                  <h2 id="work-h" className="section-h work-h">
-                    {t.work.heading}
-                  </h2>
-                )}
                 <div className="work-pane work-pane-a" role="img" aria-label={t.work.shots[p.id][0]}>
                   <div aria-hidden="true">{a}</div>
                 </div>

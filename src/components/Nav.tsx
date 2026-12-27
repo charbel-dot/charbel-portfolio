@@ -1,11 +1,24 @@
 import { useLang } from '../lib/lang-context'
 import { useTheme } from '../lib/theme-context'
+import { useHydrated } from '../lib/hooks'
 
 export default function Nav() {
-  const { t, toggle, lang } = useLang()
+  const { t, lang } = useLang()
   const { theme, toggle: toggleTheme } = useTheme()
-  const dark = theme === 'dark'
+  const dark = useHydrated() && theme === 'dark'
+  const other = lang === 'en' ? 'ar' : 'en'
+  const remember = () => {
+    try {
+      localStorage.setItem('lang', other)
+    } catch {
+      /* private mode: language is simply not remembered */
+    }
+  }
   return (
+    <>
+    <a className="skip" href="#main">
+      {t.nav.skip}
+    </a>
     <nav className="nav" aria-label={t.nav.menu}>
       <a className="nav-mark" href="#top" aria-label={lang === 'ar' ? 'شربل ناصح، إلى الأعلى' : 'Charbel Nasseh, back to top'}>
         <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
@@ -19,7 +32,7 @@ export default function Nav() {
             strokeLinejoin="round"
           />
         </svg>
-        <span>{lang === 'ar' ? 'شربل ناصح' : 'Charbel Nasseh'}</span>
+        <span translate="no">{lang === 'ar' ? 'شربل ناصح' : 'Charbel Nasseh'}</span>
       </a>
       <ul className="nav-links">
         <li className="nav-hide-sm">
@@ -38,7 +51,7 @@ export default function Nav() {
           <button
             type="button"
             className="nav-theme"
-            onClick={toggleTheme}
+            onClick={(e) => toggleTheme(e.currentTarget)}
             aria-pressed={dark}
             aria-label={t.nav.dark}
             title={t.nav.dark}
@@ -48,16 +61,17 @@ export default function Nav() {
               <g className="nt-rays" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
                 <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
               </g>
-              <circle className="nt-cut" cx="16.5" cy="8.5" r="4.6" fill="var(--bg)" />
+              <circle className="nt-cut" cx="16.5" cy="8.5" r="4.6" fill="var(--hero-field)" />
             </svg>
           </button>
         </li>
         <li>
-          <button type="button" className="nav-lang" onClick={toggle} aria-label={t.nav.switchLabel} lang={lang === 'en' ? 'ar' : 'en'}>
+          <a className="nav-lang" href={other === 'ar' ? '/ar/' : '/'} onClick={remember} aria-label={t.nav.switchLabel} lang={other} hrefLang={other}>
             {t.nav.switchTo}
-          </button>
+          </a>
         </li>
       </ul>
     </nav>
+    </>
   )
 }

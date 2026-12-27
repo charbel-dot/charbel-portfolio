@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 
 export type Theme = 'light' | 'dark'
-type Ctx = { theme: Theme; toggle: () => void }
+type Ctx = { theme: Theme; toggle: (from: Element) => void }
 export const ThemeContext = createContext<Ctx | null>(null)
 
 export function useTheme() {

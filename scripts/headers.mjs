@@ -1,5 +1,5 @@
 /**
- * Post-build: writes dist/_headers for Cloudflare Pages.
+ * Post-build: writes dist/_headers for Cloudflare.
  *  - Content-Security-Policy with sha256 hashes of the inline scripts in index.html
  *  - long-lived immutable caching for content-hashed assets and fonts
  *  - revalidation for HTML and other un-hashed files
@@ -7,7 +7,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 
-const html = readFileSync('dist/index.html', 'utf8')
+const html = readFileSync('dist/index.html', 'utf8') // /ar/ carries the same inline script
 const hashes = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)].map(
   ([, body]) => `'sha256-${createHash('sha256').update(body).digest('base64')}'`,
 )
@@ -33,14 +33,14 @@ const headers = `/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
 
 /
   Cache-Control: public, max-age=0, must-revalidate
 
-/index.html
+/ar/
   Cache-Control: public, max-age=0, must-revalidate
 
 /assets/*

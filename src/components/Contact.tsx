@@ -11,7 +11,7 @@ const Arrow = () => (
 
 export default function Contact() {
   const { t } = useLang()
-  const ref = useReveal<HTMLElement>(0.1)
+  const ref = useReveal<HTMLElement>()
   const { label } = beirutParts(useBeirutTime())
   const c = t.contact
   const s = (i: number) => ({ '--i': i }) as CSSProperties

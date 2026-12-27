@@ -19,7 +19,7 @@ const HUM_COLLECTIONS = [
 
 function HumStore() {
   return (
-    <div className="frag frag-hum-store" data-ui>
+    <div className="frag frag-hum-store" dir="ltr" translate="no">
       <div className="fh-bar">Welcome to HÚM · Free shipping all over Lebanon</div>
       <div className="fh-head">
         <span className="fh-burger" />
@@ -52,7 +52,7 @@ function HumStore() {
 
 function HumCollections() {
   return (
-    <div className="frag frag-hum-list" data-ui>
+    <div className="frag frag-hum-list" dir="ltr" translate="no">
       <p className="fhl-title">HÚM Collections</p>
       <ul>
         {HUM_COLLECTIONS.map((c, i) => (
@@ -87,7 +87,7 @@ const TABLES: { n: number; s: 'busy' | 'free' | 'bill'; g?: number; mins?: numbe
 
 function PosFloor({ sample }: { sample: string }) {
   return (
-    <div className="frag frag-pos" data-ui>
+    <div className="frag frag-pos" dir="ltr" translate="no">
       <div className="fp-top">
         <span className="fp-brand">URY POS</span>
         <span className="fp-tabs">
@@ -111,7 +111,7 @@ function PosFloor({ sample }: { sample: string }) {
         ))}
       </div>
       <div className="fp-foot">
-        <span>6 tables open</span>
+        <span>7 tables open</span>
         <span>2 bills waiting</span>
       </div>
       <span className="frag-sample">{sample}</span>
@@ -127,7 +127,7 @@ function KitchenTicket({ sample }: { sample: string }) {
     ['3', 'Fresh lemonade'],
   ]
   return (
-    <div className="frag frag-ticket" data-ui>
+    <div className="frag frag-ticket" dir="ltr" translate="no">
       <div className="ft-paper">
         <p className="ft-head">
           <span>Table 7</span>
@@ -152,7 +152,7 @@ function KitchenTicket({ sample }: { sample: string }) {
 
 function MobiBoard() {
   return (
-    <div className="frag frag-mobi" data-ui>
+    <div className="frag frag-mobi" dir="ltr" translate="no">
       <svg className="fm-mark" viewBox="0 0 64 64" aria-hidden="true">
         <rect width="64" height="64" rx="32" fill="#232323" />
         <path d="M24 22 14 32l10 10M40 22l10 10-10 10" stroke="#a1ffcb" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
@@ -171,7 +171,7 @@ function MobiBoard() {
 
 function MobiShell() {
   return (
-    <div className="frag frag-shell" data-ui>
+    <div className="frag frag-shell" dir="ltr" translate="no">
       <pre>
         <code>
           <span className="fs-p">$</span> ls services/{'\n'}

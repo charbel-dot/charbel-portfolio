@@ -1,9 +1,9 @@
 import * as THREE from 'three'
 
 export const C = {
-  wall: 0xf1f1f1,
-  wallSide: 0xe6e6e6,
-  floor: 0xd9d9d9,
+  wall: 0xfaf5ea,
+  wallSide: 0x2f7a5c,
+  slat: 0x276a4f,
   plinth: 0x232323,
   ink: 0x232323,
   charcoal: 0x2e2e2e,
@@ -18,7 +18,7 @@ export const C = {
   hoodie: 0x34373a,
   hoodieDark: 0x2a2c2f,
   jeans: 0x46566b,
-  wood: 0xcfc6ba,
+  wood: 0xd3a672,
 }
 
 export const mat = (color: number, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) =>

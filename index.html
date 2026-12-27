@@ -10,11 +10,11 @@
     />
     <link rel="canonical" href="https://charbelnasseh.dev/" />
     <link rel="alternate" hreflang="en" href="https://charbelnasseh.dev/" />
-    <link rel="alternate" hreflang="ar" href="https://charbelnasseh.dev/?lang=ar" />
+    <link rel="alternate" hreflang="ar" href="https://charbelnasseh.dev/ar/" />
     <link rel="alternate" hreflang="x-default" href="https://charbelnasseh.dev/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="author" content="Charbel Nasseh" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#a1ffcb" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -39,7 +39,6 @@
     <meta name="twitter:description" content="Websites, online stores, ERPNext and the servers behind them. Lebanon and the Gulf." />
     <meta name="twitter:image" content="https://charbelnasseh.dev/og.png" />
 
-    <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="/images/beirut-corniche-800.webp" imagesrcset="/images/beirut-corniche-800.webp 800w, /images/beirut-corniche.webp 1600w" imagesizes="(max-width: 760px) 100vw, 26vw" />
     <link rel="preload" href="/fonts/switzer-600.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin />
 
@@ -65,23 +64,19 @@
         document.documentElement.dataset.theme = t;
       } catch (e) {}
       try {
-        var q = new URLSearchParams(location.search).get('lang');
-        var l = q === 'ar' || q === 'en' ? q : localStorage.getItem('lang');
-        if (l === 'ar') {
+        // Arabic lives at /ar/. Old ?lang=ar links and returning Arabic readers are sent there.
+        if (/^\/ar(\/|$)/.test(location.pathname)) {
           document.documentElement.lang = 'ar';
           document.documentElement.dir = 'rtl';
+        } else {
+          var q = new URLSearchParams(location.search).get('lang');
+          if (q === 'ar' || (q !== 'en' && localStorage.getItem('lang') === 'ar')) location.replace('/ar/' + location.hash);
         }
       } catch (e) {}
     </script>
   </head>
   <body>
     <div id="root"></div>
-    <noscript>
-      <p style="padding:24px;font:18px/1.5 system-ui,sans-serif">
-        Charbel Nasseh — web developer and IT engineer in Lebanon.
-        Email <a href="mailto:hello@charbelnasseh.dev">hello@charbelnasseh.dev</a>.
-      </p>
-    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

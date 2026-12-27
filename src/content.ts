@@ -50,14 +50,15 @@ type Copy = {
     close: string
     prev: string
     next: string
-    loading: string
+    pause: string
+    play: string
     names: Record<SpotId, string>
     verbs: Record<SpotId, string>
     cards: Record<CardSpot, RoomCard>
     zones: { city: string; zone: string }[]
   }
   meta: { title: string; description: string }
-  nav: { services: string; work: string; about: string; contact: string; switchTo: string; switchLabel: string; menu: string; dark: string }
+  nav: { services: string; work: string; about: string; contact: string; switchTo: string; switchLabel: string; menu: string; dark: string; skip: string }
   hero: {
     name: string[]
     hiddenRole: string
@@ -129,7 +130,8 @@ const en: Copy = {
     close: 'Back to the room',
     prev: 'Previous',
     next: 'Next',
-    loading: 'Waking the room up',
+    pause: 'Pause motion',
+    play: 'Play motion',
     names: {
       monitor: 'Terminal',
       charbel: 'Charbel',
@@ -189,7 +191,7 @@ const en: Copy = {
       },
       clock: {
         title: 'Beirut time',
-        body: 'Beirut is within an hour of Gulf time, so our calls happen inside your working day.',
+        body: 'Beirut is never more than two hours from Gulf time, so our calls happen inside your working day.',
         actions: [{ label: 'Start a project', href: '#contact' }],
       },
       window: {
@@ -228,6 +230,7 @@ const en: Copy = {
     switchLabel: 'اقرأ الموقع بالعربية',
     menu: 'Main',
     dark: 'Dark mode',
+    skip: 'Skip to content',
   },
   hero: {
     name: ['Charbel', 'Nasseh'],
@@ -346,7 +349,7 @@ const en: Copy = {
     corniche: 'Beirut’s Corniche, seen from the sea.',
     cedar: 'A cedar in the Cedars of God, Mount Lebanon.',
     bay: 'Zaytunay Bay, Beirut, after dark.',
-    note: 'Beirut is within an hour of Gulf time, so our calls happen inside your working day.',
+    note: 'Beirut is never more than two hours from Gulf time, so our calls happen inside your working day.',
   },
   contact: {
     heading: 'Start a project',
@@ -357,7 +360,7 @@ const en: Copy = {
     place: (t) => `Lebanon, ${t} now`,
     status: 'Open for new projects',
     greeting: 'Say hello',
-    greetingLabel: 'Write me an email',
+    greetingLabel: 'Say hello by email',
     mailSubject: 'New project',
     waText: 'Hi Charbel, I have a project in mind.',
     photoAlt: 'Zaytunay Bay in Beirut at night, towers lit over the marina.',
@@ -388,6 +391,7 @@ const en: Copy = {
       'status     am I taking new work',
       'time       the time in Beirut',
       'hire       start a project by email',
+      'whatsapp   message me on WhatsApp',
       'clear      clean the screen',
       'exit       back to the page',
     ],
@@ -397,7 +401,7 @@ const en: Copy = {
       'I build websites and the systems behind them.',
       'Stores, ERPNext, POS, and the Linux servers they run on.',
     ],
-    contact: [`email     ${CONTACT.email}`, `instagram @${CONTACT.instagram}`, 'whatsapp  type hire, or use the button below'],
+    contact: [`email     ${CONTACT.email}`, `instagram @${CONTACT.instagram}`, 'whatsapp  type whatsapp, or use the button below'],
     hire: ['opening your email app…'],
     sudo: ['nice try. you can hire me instead: type hire'],
     time: (t) => [`${t} in Beirut`],
@@ -412,7 +416,8 @@ const ar: Copy = {
     close: 'العودة إلى الغرفة',
     prev: 'السابق',
     next: 'التالي',
-    loading: 'الغرفة تستيقظ',
+    pause: 'أوقف الحركة',
+    play: 'شغّل الحركة',
     names: {
       monitor: 'الطرفية',
       charbel: 'شربل',
@@ -472,7 +477,7 @@ const ar: Copy = {
       },
       clock: {
         title: 'توقيت بيروت',
-        body: 'توقيت بيروت قريب من توقيت الخليج بساعة أو أقل، فتكون اتصالاتنا ضمن يوم عملك.',
+        body: 'لا يبعد توقيت بيروت عن توقيت الخليج أكثر من ساعتين، فتكون اتصالاتنا ضمن يوم عملك.',
         actions: [{ label: 'ابدأ مشروعاً', href: '#contact' }],
       },
       window: {
@@ -511,6 +516,7 @@ const ar: Copy = {
     switchLabel: 'Read this site in English',
     menu: 'القائمة الرئيسية',
     dark: 'الوضع الداكن',
+    skip: 'انتقل إلى المحتوى',
   },
   hero: {
     name: ['شربل', 'ناصح'],
@@ -629,18 +635,18 @@ const ar: Copy = {
     corniche: 'كورنيش بيروت من البحر.',
     cedar: 'أرزة في غابة أرز الربّ، جبل لبنان.',
     bay: 'خليج الزيتونة في بيروت ليلاً.',
-    note: 'توقيت بيروت قريب من توقيت الخليج بساعة أو أقل، فتكون اتصالاتنا ضمن يوم عملك.',
+    note: 'لا يبعد توقيت بيروت عن توقيت الخليج أكثر من ساعتين، فتكون اتصالاتنا ضمن يوم عملك.',
   },
   contact: {
     heading: 'ابدأ مشروعاً',
     lead: 'أخبرني بما تحتاجه وسأرد عليك بالخطوات التالية.',
     email: CONTACT.email,
     whatsapp: 'راسلني على واتساب',
-    instagram: `إنستغرام @${CONTACT.instagram}`,
+    instagram: `إنستغرام \u2066@${CONTACT.instagram}\u2069`,
     place: (t) => `لبنان، الساعة ${t} الآن`,
     status: 'متاح لمشاريع جديدة',
     greeting: 'قل مرحباً',
-    greetingLabel: 'اكتب لي بريداً',
+    greetingLabel: 'قل مرحباً بالبريد',
     mailSubject: 'مشروع جديد',
     waText: 'مرحباً شربل، لديّ مشروع في بالي.',
     photoAlt: 'خليج الزيتونة في بيروت ليلاً، الأبراج مضاءة فوق المرفأ.',
@@ -671,13 +677,14 @@ const ar: Copy = {
       'status     هل أقبل عملاً جديداً',
       'time       الساعة في بيروت',
       'hire       ابدأ مشروعاً بالبريد',
+      'whatsapp   راسلني على واتساب',
       'clear      امسح الشاشة',
       'exit       العودة إلى الصفحة',
     ],
     whoami: ['شربل ناصح', 'مطوّر مواقع · مدير أنظمة · لبنان'],
     status: ['متاح لمشاريع جديدة', 'أرد عادةً خلال يوم عمل'],
     about: ['أبني المواقع والأنظمة التي تعمل خلفها.', 'متاجر، ERPNext، نقاط بيع، وخوادم لينكس.'],
-    contact: [`البريد     ${CONTACT.email}`, `إنستغرام  @${CONTACT.instagram}`, 'واتساب    اكتب hire أو استخدم الزر أدناه'],
+    contact: [`البريد     ${CONTACT.email}`, `إنستغرام  @${CONTACT.instagram}`, 'واتساب    اكتب whatsapp أو استخدم الزر أدناه'],
     hire: ['جارٍ فتح تطبيق البريد…'],
     sudo: ['محاولة لطيفة. يمكنك توظيفي بدلاً من ذلك: اكتب hire'],
     time: (t) => [`الساعة ${t} في بيروت`],

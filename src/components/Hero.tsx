@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useLang } from '../lib/lang-context'
-import { beirutParts, phaseOf, useBeirutTime, usePrefersReducedMotion } from '../lib/hooks'
+import { beirutParts, phaseOf, useBeirutTime, useHydrated, usePrefersReducedMotion } from '../lib/hooks'
 import { useTheme } from '../lib/theme-context'
 import type { DeskScene } from '../scene/desk'
 import { CARD_SPOTS, isCardSpot, type CardSpot, type SpotId } from '../scene/hotspots'
@@ -20,10 +20,11 @@ export default function Hero() {
   const stageRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<DeskScene | null>(null)
   const [ready, setReady] = useState(false)
-  const [failed, setFailed] = useState(false)
   const [selected, setSelected] = useState<SpotId | null>(null)
   const [tip, setTip] = useState<Tip>(null)
+  const [paused, setPaused] = useState(false)
   const reduced = usePrefersReducedMotion()
+  const hydrated = useHydrated()
   const { theme } = useTheme()
   const themeRef = useRef(theme)
   const returnFocus = useRef<HTMLElement | null>(null)
@@ -42,12 +43,13 @@ export default function Hero() {
     setTip(null)
     setSelected(id)
     // on phones the card is a sheet over the page: bring the room back into view above it
-    if (matchMedia('(max-width: 760px)').matches && window.scrollY > 40) window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (matchMedia('(max-width: 760px)').matches && window.scrollY > 40) window.scrollTo({ top: 0 })
   }, [])
 
   const close = useCallback(() => {
     setSelected(null)
-    returnFocus.current?.focus({ preventScroll: true })
+    // the list is hidden while something is open: wait for it to be back before focusing it
+    requestAnimationFrame(() => returnFocus.current?.focus({ preventScroll: true }))
   }, [])
 
   useEffect(() => {
@@ -72,7 +74,7 @@ export default function Hero() {
         }
         const idle = () => {
           events.forEach((ev) => window.addEventListener(ev, go, { once: true, passive: true }))
-          window.setTimeout(go, light ? 6000 : 4500)
+          window.setTimeout(go, light ? 3000 : 1200)
         }
         if (document.readyState === 'complete') idle()
         else window.addEventListener('load', idle, { once: true })
@@ -81,14 +83,11 @@ export default function Hero() {
       .then(() => (cancelled ? Promise.reject(new Error('cancelled')) : import('../scene/desk')))
       .then(async ({ DeskScene, webglAvailable }) => {
         if (cancelled) return
-        if (!webglAvailable()) {
-          setFailed(true)
-          return
-        }
+        if (!webglAvailable()) return // the poster stays
         scene = new DeskScene(host, {
           reducedMotion: reduced || POSTER_MODE,
           dark: themeRef.current === 'dark',
-          hour: POSTER_MODE ? 13 : beirutParts(new Date()).hour,
+          hour: POSTER_MODE ? (themeRef.current === 'dark' ? 21 : 13) : beirutParts(new Date()).hour,
           onSelect: select,
           onHover: (id, x, y) => setTip(id ? { id, x, y } : null),
         })
@@ -97,7 +96,8 @@ export default function Hero() {
         if (!cancelled) requestAnimationFrame(() => setReady(true))
       })
       .catch((e: Error) => {
-        if (!cancelled && e?.message !== 'cancelled') setFailed(true)
+        // the poster stays; the list, cards and terminal all work without the scene
+        if (!cancelled && e?.message !== 'cancelled') console.warn('room scene unavailable', e)
       })
     return () => {
       cancelled = true
@@ -108,12 +108,16 @@ export default function Hero() {
   }, [reduced, select])
 
   useEffect(() => {
-    sceneRef.current?.setHour(hour)
+    if (!POSTER_MODE) sceneRef.current?.setHour(hour)
   }, [hour])
 
   useEffect(() => {
     sceneRef.current?.setDark(theme === 'dark')
   }, [theme])
+
+  useEffect(() => {
+    sceneRef.current?.setStill(reduced || paused || POSTER_MODE)
+  }, [reduced, paused, ready])
 
   // fly the camera to whatever is open; leave room for the card beside or under it
   useEffect(() => {
@@ -123,79 +127,77 @@ export default function Hero() {
   }, [selected, ready])
 
   const R = t.room
-  const stageClass = ['hero-stage', ready && 'is-ready', failed && 'is-failed', selected && 'is-open'].filter(Boolean).join(' ')
+  // the name drifts against the pointer, so the room reads as standing in front of it
+  const onPointerMove = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType === 'touch' || paused) return
+    e.currentTarget.style.setProperty('--px', (e.clientX / window.innerWidth - 0.5).toFixed(3))
+    e.currentTarget.style.setProperty('--py', (e.clientY / window.innerHeight - 0.5).toFixed(3))
+  }
 
   return (
-    <header className="hero" id="top">
-      <div className={stageClass}>
+    <header className={selected ? 'hero is-open' : 'hero'} id="top" onPointerMove={onPointerMove}>
+      <h1 className="hero-name" lang={lang} translate="no">
+        <span className="hero-word">{t.hero.name[0]}</span> <span className="hero-word">{t.hero.name[1]}</span>
+        <span className="visually-hidden">{t.hero.hiddenRole}</span>
+      </h1>
+
+      <div className={ready ? 'hero-stage is-ready' : 'hero-stage'}>
         {!POSTER_MODE && <div className="hero-poster" aria-hidden="true" />}
         <div ref={stageRef} className="hero-canvas" role="img" aria-label={t.hero.sceneLabel} />
-        {failed && (
-          <div className="hero-fallback">
-            <img src="/images/beirut-corniche-wide.webp" width="1920" height="1080" alt="" />
-          </div>
-        )}
         {tip && !selected && (
-          <p className="room-tip" style={{ left: 0, top: 0, transform: `translate(${tip.x + 16}px, ${tip.y + 18}px)` }} aria-hidden="true" dir="auto">
+          <p className="room-tip" style={{ left: 0, top: 0, transform: `translate(${tip.x + 28}px, ${tip.y + 26}px)` }} aria-hidden="true" dir="auto">
             <strong>{R.names[tip.id]}</strong> {R.verbs[tip.id]}
           </p>
-        )}
-        {!POSTER_MODE && (
-          <nav className="room-list" aria-label={R.listLabel}>
-            <p className="room-hint">{R.hint}</p>
-            <ul>
-              {LIST.map((id) => (
-                <li key={id}>
-                  <button
-                    type="button"
-                    aria-pressed={selected === id}
-                    aria-haspopup="dialog"
-                    onClick={() => (selected === id ? close() : select(id))}
-                  >
-                    {R.names[id]}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
         )}
         {selected === 'monitor' && <Terminal onClose={close} />}
         {isCardSpot(selected) && <RoomCard id={selected} now={now} onClose={close} onGo={(id) => setSelected(id)} />}
       </div>
 
-      <div className="hero-name-wrap">
-        <h1 className="hero-name" lang={lang}>
-          <span className="hero-word">{t.hero.name[0]}</span>
-          <span className="hero-frame" aria-hidden="true">
-            <img
-              src="/images/beirut-corniche-800.webp"
-              srcSet="/images/beirut-corniche-800.webp 800w, /images/beirut-corniche.webp 1600w"
-              sizes="(max-width: 760px) 100vw, 26vw"
-              width="1600"
-              height="750"
-              alt=""
-              fetchPriority="high"
-              decoding="async"
-            />
-          </span>
-          <span className="hero-word">{t.hero.name[1]}</span>
-          <span className="visually-hidden">{t.hero.hiddenRole}</span>
-        </h1>
+      <div className="hero-pitch">
+        <p className="hero-lead">{t.hero.lead}</p>
+        <div className="hero-actions">
+          <a className="btn hero-cta" href="#contact">
+            {t.hero.cta}
+          </a>
+          <button type="button" className="link-quiet" onClick={() => select('monitor')} aria-haspopup="dialog">
+            {t.hero.terminal}
+          </button>
+        </div>
       </div>
 
-      <div className="hero-foot">
-        <p className="hero-lead">{t.hero.lead}</p>
+      <div className="hero-room">
         <p className="hero-clock">
           <span className={`dot dot-${phase}`} aria-hidden="true" />
           {t.hero.beirut(label, t.hero.phases[phase])}
         </p>
-        <div className="hero-actions">
-          <button type="button" className="link-quiet" onClick={() => select('monitor')} aria-haspopup="dialog">
-            {t.hero.terminal}
-          </button>
-          <a className="btn" href="#contact">
-            {t.hero.cta}
-          </a>
+        <nav className="room-list" aria-label={R.listLabel}>
+          <ul>
+            {LIST.map((id) => (
+              <li key={id}>
+                <button
+                  type="button"
+                  aria-expanded={selected === id}
+                  aria-haspopup="dialog"
+                  onClick={() => (selected === id ? close() : select(id))}
+                >
+                  {R.names[id]}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="room-foot">
+          <p className="room-hint">{R.hint}</p>
+          {!(hydrated && reduced) && (
+            <button
+              type="button"
+              className="room-pause"
+              style={{ visibility: ready ? undefined : 'hidden' }}
+              onClick={() => setPaused((p) => !p)}
+            >
+              {paused ? R.play : R.pause}
+            </button>
+          )}
         </div>
       </div>
     </header>

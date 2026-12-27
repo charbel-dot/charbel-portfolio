@@ -108,11 +108,11 @@ export default function RoomCard({
         </div>
       )}
       <div className="room-card-nav">
-        <button type="button" onClick={() => onGo(prev)}>
+        <button type="button" onClick={() => onGo(prev)} aria-label={`${R.prev}: ${R.names[prev]}`}>
           <Arrow flip={!rtl} />
           {R.names[prev]}
         </button>
-        <button type="button" onClick={() => onGo(next)}>
+        <button type="button" onClick={() => onGo(next)} aria-label={`${R.next}: ${R.names[next]}`}>
           {R.names[next]}
           <Arrow flip={rtl} />
         </button>

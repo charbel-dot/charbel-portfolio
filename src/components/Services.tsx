@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
 import { useLang } from '../lib/lang-context'
 import { useReveal } from '../lib/hooks'
 import type { ServiceGroup } from '../content'
@@ -8,9 +8,16 @@ const ServiceFigure = lazy(() => import('./ServiceFigure'))
 type Active = { group: ServiceGroup['id']; note: string; name: string } | null
 
 export default function Services() {
-  const { t, lang } = useLang()
+  const { t } = useLang()
   const ref = useReveal<HTMLElement>()
   const [active, setActive] = useState<Active>(null)
+  // the figures are a 120 kB chunk: fetch them only when the section is close
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '600px' })
+    io.observe(ref.current!)
+    return () => io.disconnect()
+  }, [ref])
   const figureId = active ? active.group : 'idle'
 
   return (
@@ -34,6 +41,7 @@ export default function Services() {
                   >
                     {it.name}
                   </button>
+                  <p className="services-item-note">{it.note}</p>
                 </li>
               ))}
             </ul>
@@ -42,11 +50,13 @@ export default function Services() {
         ))}
         <aside className="services-aside" data-reveal style={{ '--i': 4 } as CSSProperties}>
           <div className="services-figure">
-            <Suspense fallback={null}>
-              <ServiceFigure key={figureId + lang} id={figureId} label={active ? active.name : t.services.heading} />
-            </Suspense>
+            {near && (
+              <Suspense fallback={null}>
+                <ServiceFigure key={figureId} id={figureId} label={active ? active.name : t.services.heading} />
+              </Suspense>
+            )}
           </div>
-          <p id="services-note" className="services-note" aria-live="polite">
+          <p id="services-note" className="services-note">
             {active ? (
               <>
                 <strong>{active.name}.</strong> {active.note}
