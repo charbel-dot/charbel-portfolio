@@ -13,6 +13,7 @@ export type Room = {
   scene: THREE.Scene
   spots: Map<SpotId, THREE.Object3D>
   terminal: TerminalScreen
+  monitorPanel: THREE.Mesh
   graph: GraphScreen
   phoneScreen: PhoneScreen
   phone: THREE.Group
@@ -805,6 +806,7 @@ export function buildRoom(): Room {
     scene,
     spots,
     terminal,
+    monitorPanel,
     graph,
     phoneScreen,
     phone,

@@ -22,6 +22,8 @@ type View = { pos: THREE.Vector3; look: THREE.Vector3; fov: number }
 /** Aspect ratio of the posters, and the room's field of view at that ratio. */
 const FRAME = 1.2
 const ROOM_FOV = 27.5
+/** The monitor's glass, in metres. */
+const GLASS = { w: 1, h: 0.585 }
 const HIGHLIGHT = new THREE.Color(C.mint)
 
 export class DeskScene {
@@ -61,6 +63,10 @@ export class DeskScene {
   private targetView: View | null = null
   private panel: 'right' | 'bottom' | null = null
   private offset = 0
+
+  // the page's terminal, laid onto the monitor's glass
+  private screenEl: HTMLElement | null = null
+  private screenPx = 1
 
   private hour = 12
   private hourStamp = performance.now()
@@ -200,6 +206,16 @@ export class DeskScene {
     if (!this.running) this.renderOnce()
   }
 
+  /** Lay a page element onto the monitor; it follows the camera until detached with `null`. */
+  attachScreen(el: HTMLElement | null) {
+    this.screenEl = el
+    this.placeScreen()
+  }
+
+  showOnScreen(lines: { p: boolean; t: string }[]) {
+    this.room.terminal.show(lines)
+  }
+
   /** Hold the room still: the visitor paused it, or prefers reduced motion. */
   setStill(still: boolean) {
     this.opts.reducedMotion = still
@@ -245,7 +261,16 @@ export class DeskScene {
   /** A view that keeps the room's angle and comes close enough to fill the frame. */
   private viewFor(id: SpotId): View {
     if (id === 'monitor') {
-      return { pos: new THREE.Vector3(0.62, 1.68, -0.05), look: new THREE.Vector3(0.05, 1.42, -1.3), fov: 34 }
+      // sit in his chair: square to the glass, as close as the stage allows
+      const fov = 34
+      const w = this.host.clientWidth
+      const h = this.host.clientHeight
+      const center = this.room.monitorPanel.getWorldPosition(new THREE.Vector3())
+      this.screenPx = Math.min((h * 0.74) / GLASS.h, (w * 0.94) / GLASS.w)
+      const dist = h / this.screenPx / (2 * Math.tan(THREE.MathUtils.degToRad(fov / 2)))
+      // look a little low, so the screen sits high and leaves room for the shortcuts under it
+      const look = center.clone().setY(center.y - (h * 0.045) / this.screenPx)
+      return { pos: look.clone().add(new THREE.Vector3(0.05, 0.03, dist)), look, fov }
     }
     const obj = this.room.spots.get(id)!
     const bbox = new THREE.Box3().setFromObject(obj)
@@ -359,6 +384,7 @@ export class DeskScene {
     this.renderer.setSize(w, h, false)
     this.camera.aspect = w / h
     this.headroom = Math.max(0, -this.host.offsetTop)
+    if (this.target) this.targetView = this.viewFor(this.target)
     this.camera.updateProjectionMatrix()
     if (!this.running) this.renderOnce()
   }
@@ -382,6 +408,9 @@ export class DeskScene {
     const v = this.targetView
     const pos = v ? orbit.clone().lerp(v.pos, f) : orbit
     const look = v ? orbitLook.clone().lerp(v.look, f) : orbitLook
+    if (this.target === 'monitor') pos.x += px * 0.03 * f
+    // the visitor takes his seat, so he and the chair step out of the way
+    this.room.seat.visible = !(this.target === 'monitor' && f > 0.45)
     this.camera.position.copy(pos)
     this.camera.lookAt(look)
     this.camera.fov = lerp(roomFov, v?.fov ?? roomFov, f)
@@ -396,6 +425,35 @@ export class DeskScene {
       this.camera.setViewOffset(w, h, ox, oy, w, h)
     } else this.camera.clearViewOffset()
     this.camera.updateProjectionMatrix()
+    this.placeScreen()
+  }
+
+  /** The camera's own projection, written as a CSS transform: element pixels to glass to stage. */
+  private placeScreen() {
+    const el = this.screenEl
+    if (!el) return
+    const w = this.host.clientWidth
+    const h = this.host.clientHeight
+    const ew = Math.round(GLASS.w * this.screenPx)
+    const eh = Math.round(GLASS.h * this.screenPx)
+    this.camera.updateMatrixWorld()
+    const glass = this.room.monitorPanel
+    glass.updateWorldMatrix(true, false)
+    const m = new THREE.Matrix4()
+      .set(w / 2, 0, 0, w / 2 + this.host.offsetLeft, 0, -h / 2, 0, h / 2 + this.host.offsetTop, 0, 0, 1, 0, 0, 0, 0, 1)
+      .multiply(this.camera.projectionMatrix)
+      .multiply(this.camera.matrixWorldInverse)
+      .multiply(glass.matrixWorld)
+      .multiply(new THREE.Matrix4().set(GLASS.w / ew, 0, 0, -GLASS.w / 2, 0, -GLASS.h / eh, 0, GLASS.h / 2, 0, 0, 1, 0, 0, 0, 0, 1))
+    const e = m.elements
+    // depth plays no part on the page
+    e[2] = e[6] = e[14] = 0
+    e[10] = 1
+    const k = 1 / e[15]
+    el.style.width = `${ew}px`
+    el.style.height = `${eh}px`
+    el.style.transform = `matrix3d(${e.map((v) => +(v * k).toFixed(8)).join(',')})`
+    el.style.opacity = String(THREE.MathUtils.smoothstep(easeInOut(this.focus), 0.6, 0.95))
   }
 
   private animate(dt: number) {

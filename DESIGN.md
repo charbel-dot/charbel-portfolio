@@ -5,7 +5,7 @@
 The name as a monument, with the room standing in front of it. The hero is one whole field of mint; "Charbel Nasseh"
 runs margin to margin across it and a live 3D model of his studio covers the foot of the letters. The room is where the
 websites and servers get built, so it is the portfolio's centrepiece: click the monitor (or "Use my terminal") and type
-real commands.
+real commands on its glass: the camera takes his seat and the page lays a live terminal onto the screen (no dialog).
 
 The room follows the time in Beirut: the clock shows the real hour, the sun or moon crosses the window, the city lights
 come on, and the lamp, neon and string lights take over in the evening.
@@ -21,8 +21,10 @@ A transparent still of the room shows until the live scene starts, and stays if 
 
 ## The cursor
 
-A mint companion trails the real cursor (which always stays). The pointer is a light: it lights the room, lights up the
-dimmed work screens, and floods the contact rows from where it enters. Buttons lean towards it.
+One drop that says what a click will do. Loose, it trails the real cursor (which always stays) with a liquid tail. Over a
+link or button it snaps round it as a frame; over room objects and contact rows it opens into a label; over the work
+screens it is a lens; a press sends a ripple. Ink on light surfaces, mint on dark ones. Give an element `data-cursor="…"`
+to label it. The pointer is also a light: it lights the room and the dimmed work screens, and floods the contact rows.
 Mouse only; off for touch and reduced motion.
 
 ## Sections

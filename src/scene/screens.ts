@@ -36,6 +36,7 @@ export class TerminalScreen {
   private acc = 0
   private cursor = 0
   private blink = true
+  private visitor = false
 
   constructor() {
     this.canvas.width = 1024
@@ -45,7 +46,15 @@ export class TerminalScreen {
     this.draw()
   }
 
+  /** What the visitor typed stays on the monitor after they stand up. */
+  show(lines: { p: boolean; t: string }[]) {
+    this.visitor = true
+    this.lines = lines
+    this.draw()
+  }
+
   tick(dt: number, speedUp = 1) {
+    if (this.visitor) speedUp = 0
     this.acc += dt * speedUp
     this.cursor += dt
     const step = SCRIPT[this.line % SCRIPT.length]

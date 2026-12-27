@@ -32,22 +32,22 @@ export default function Contact() {
       </div>
       <ul className="contact-rows">
         <li className="contact-row" data-reveal style={s(1)}>
-          <a href={mailto(c.mailSubject)} dir="ltr">
+          <a href={mailto(c.mailSubject)} dir="ltr" data-cursor={c.cursor.write}>
             {c.email}
           </a>
         </li>
         <li className="contact-row" data-reveal style={s(2)}>
-          <a href={whatsapp(c.waText)} target="_blank" rel="noopener">
+          <a href={whatsapp(c.waText)} target="_blank" rel="noopener" data-cursor={c.cursor.chat}>
             {c.whatsapp}
           </a>
         </li>
         <li className="contact-row" data-reveal style={s(3)}>
-          <a href={CONTACT.instagramUrl} target="_blank" rel="noopener">
+          <a href={CONTACT.instagramUrl} target="_blank" rel="noopener" data-cursor={c.cursor.look}>
             {c.instagram}
           </a>
         </li>
         <li className="contact-row contact-row-greet" data-reveal style={s(4)}>
-          <a href={mailto(c.mailSubject)} aria-label={c.greetingLabel}>
+          <a href={mailto(c.mailSubject)} aria-label={c.greetingLabel} data-cursor={c.cursor.write}>
             <span>{c.greeting}</span>
             <span className="contact-go">
               <Arrow />

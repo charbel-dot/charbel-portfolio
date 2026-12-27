@@ -95,6 +95,7 @@ type Copy = {
     status: string
     greeting: string
     greetingLabel: string
+    cursor: { write: string; chat: string; look: string }
     mailSubject: string
     waText: string
   }
@@ -376,6 +377,7 @@ const en: Copy = {
     status: 'Open for new projects',
     greeting: 'Say hello',
     greetingLabel: 'Say hello by email',
+    cursor: { write: 'Write an email', chat: 'Open a chat', look: 'See the profile' },
     mailSubject: 'New project',
     waText: 'Hi Charbel, I have a project in mind.',
   },
@@ -672,6 +674,7 @@ const ar: Copy = {
     status: 'متاح لمشاريع جديدة',
     greeting: 'قل مرحباً',
     greetingLabel: 'قل مرحباً بالبريد',
+    cursor: { write: 'اكتب رسالة', chat: 'افتح محادثة', look: 'شاهد الحساب' },
     mailSubject: 'مشروع جديد',
     waText: 'مرحباً شربل، لديّ مشروع في بالي.',
   },

@@ -4,7 +4,7 @@ import { beirutParts, phaseOf, useBeirutTime, useHydrated, usePrefersReducedMoti
 import { useTheme } from '../lib/theme-context'
 import type { DeskScene } from '../scene/desk'
 import { CARD_SPOTS, isCardSpot, type CardSpot, type SpotId } from '../scene/hotspots'
-import Terminal from './Terminal'
+import Terminal, { type Line } from './Terminal'
 import RoomCard from './RoomCard'
 
 /** Dev only: ?poster renders the bare room so posters can be captured. */
@@ -19,7 +19,9 @@ export default function Hero() {
   const { t, lang } = useLang()
   const stageRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<DeskScene | null>(null)
+  const termRef = useRef<HTMLElement>(null)
   const [ready, setReady] = useState(false)
+  const [flat, setFlat] = useState(false)
   const [selected, setSelected] = useState<SpotId | null>(null)
   const [tip, setTip] = useState<Tip>(null)
   const [paused, setPaused] = useState(false)
@@ -83,7 +85,7 @@ export default function Hero() {
       .then(() => (cancelled ? Promise.reject(new Error('cancelled')) : import('../scene/desk')))
       .then(async ({ DeskScene, webglAvailable }) => {
         if (cancelled) return
-        if (!webglAvailable()) return // the poster stays
+        if (!webglAvailable()) return setFlat(true) // the poster stays
         scene = new DeskScene(host, {
           reducedMotion: reduced || POSTER_MODE,
           dark: themeRef.current === 'dark',
@@ -97,7 +99,9 @@ export default function Hero() {
       })
       .catch((e: Error) => {
         // the poster stays; the list, cards and terminal all work without the scene
-        if (!cancelled && e?.message !== 'cancelled') console.warn('room scene unavailable', e)
+        if (cancelled || e?.message === 'cancelled') return
+        setFlat(true)
+        console.warn('room scene unavailable', e)
       })
     return () => {
       cancelled = true
@@ -124,7 +128,12 @@ export default function Hero() {
     const narrow = matchMedia('(max-width: 760px)').matches
     const panel = isCardSpot(selected) ? (narrow ? 'bottom' : 'right') : null
     sceneRef.current?.focusOn(selected, panel)
+    sceneRef.current?.attachScreen(termRef.current)
   }, [selected, ready])
+
+  const onLines = useCallback((lines: Line[]) => {
+    sceneRef.current?.showOnScreen(lines.map((l) => ({ p: l.kind === 'in', t: l.text })))
+  }, [])
 
   const R = t.room
   // the name drifts against the pointer, so the room reads as standing in front of it
@@ -141,15 +150,16 @@ export default function Hero() {
         <span className="visually-hidden">{t.hero.hiddenRole}</span>
       </h1>
 
-      <div className={ready ? 'hero-stage is-ready' : 'hero-stage'}>
+      <div className={ready ? 'hero-stage is-ready' : 'hero-stage'} data-cursor={tip && !selected ? `${R.names[tip.id]}: ${R.verbs[tip.id]}` : undefined}>
         {!POSTER_MODE && <div className="hero-poster" aria-hidden="true" />}
         <div ref={stageRef} className="hero-canvas" role="img" aria-label={t.hero.sceneLabel} />
-        {tip && !selected && (
+        {/* the cursor carries this label; it is off under reduced motion */}
+        {tip && !selected && reduced && (
           <p className="room-tip" style={{ left: 0, top: 0, transform: `translate(${tip.x + 28}px, ${tip.y + 26}px)` }} aria-hidden="true" dir="auto">
             <strong>{R.names[tip.id]}</strong> {R.verbs[tip.id]}
           </p>
         )}
-        {selected === 'monitor' && <Terminal onClose={close} />}
+        {selected === 'monitor' && <Terminal onClose={close} onLines={onLines} screenRef={termRef} live={ready || flat} flat={flat} />}
         {isCardSpot(selected) && <RoomCard id={selected} now={now} onClose={close} onGo={(id) => setSelected(id)} />}
       </div>
 
@@ -159,7 +169,7 @@ export default function Hero() {
           <a className="btn hero-cta" href="#contact">
             {t.hero.cta}
           </a>
-          <button type="button" className="link-quiet" onClick={() => select('monitor')} aria-haspopup="dialog">
+          <button type="button" className="link-quiet" onClick={() => select('monitor')}>
             {t.hero.terminal}
           </button>
         </div>
@@ -177,7 +187,7 @@ export default function Hero() {
                 <button
                   type="button"
                   aria-expanded={selected === id}
-                  aria-haspopup="dialog"
+                  aria-haspopup={id === 'monitor' ? undefined : 'dialog'}
                   onClick={() => (selected === id ? close() : select(id))}
                 >
                   {R.names[id]}

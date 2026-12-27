@@ -1,18 +1,31 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type Ref } from 'react'
 import { useLang } from '../lib/lang-context'
 import { beirutParts } from '../lib/hooks'
 import { mailto, whatsapp } from '../content'
 
-type Line = { id: number; kind: 'in' | 'out'; text: string }
+export type Line = { id: number; kind: 'in' | 'out'; text: string }
 
 let lineId = 0
 const line = (kind: Line['kind'], text: string): Line => ({ id: ++lineId, kind, text })
 
-/** The live thing: a real terminal on the desk's monitor. */
-export default function Terminal({ onClose }: { onClose: () => void }) {
+/** Kept while the page is open, so sitting down again picks up where the visitor left. */
+let session: Line[] | null = null
+
+type Props = {
+  onClose: () => void
+  onLines: (lines: Line[]) => void
+  screenRef: Ref<HTMLElement>
+  /** Nothing to wait for: the scene is up, or there will not be one. */
+  live: boolean
+  /** No 3D scene: the terminal lies flat over the picture of the room. */
+  flat: boolean
+}
+
+/** The live thing: a real terminal, laid onto the glass of the monitor in the room. */
+export default function Terminal({ onClose, onLines, screenRef, live, flat }: Props) {
   const { t, lang } = useLang()
   const T = t.terminal
-  const [lines, setLines] = useState<Line[]>(() => T.welcome.map((text) => line('out', text)))
+  const [lines, setLines] = useState<Line[]>(() => session ?? T.welcome.map((text) => line('out', text)))
   const [value, setValue] = useState('')
   // command history is only read in key handlers, so it lives in refs
   const history = useRef<string[]>([])
@@ -23,16 +36,19 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     returnFocus.current = document.activeElement as HTMLElement
-    const id = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 350)
-    return () => {
-      window.clearTimeout(id)
-      returnFocus.current?.focus?.({ preventScroll: true })
-    }
+    return () => returnFocus.current?.focus?.({ preventScroll: true })
   }, [])
+  useEffect(() => {
+    if (!live) return
+    const id = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 350)
+    return () => window.clearTimeout(id)
+  }, [live])
 
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight })
-  }, [lines])
+    session = lines
+    onLines(lines)
+  }, [lines, onLines])
 
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
@@ -122,59 +138,61 @@ export default function Terminal({ onClose }: { onClose: () => void }) {
     }
   }
 
+  // a click anywhere on the glass goes to the prompt, unless it was selecting text
+  const toPrompt = (e: MouseEvent) => {
+    if (e.target !== inputRef.current && !getSelection()?.toString()) inputRef.current?.focus({ preventScroll: true })
+  }
+
   const chips = ['whoami', 'services', 'work', 'contact', 'hire', 'whatsapp']
 
   return (
-    <dialog
-      open
-      className="term"
-      aria-label={T.title}
-      translate="no"
-      dir="ltr"
-    >
-      <div className="term-bar">
-        <span className="term-title">{T.title}</span>
-        <button type="button" className="term-close" onClick={onClose} aria-label={T.close}>
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-            <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-        </button>
-      </div>
-      <div className="term-body" ref={bodyRef} aria-live="polite">
-        {lines.map((l) => (
-          <pre key={l.id} className={l.kind === 'in' ? 'term-in' : 'term-out'} dir={l.kind === 'out' && lang === 'ar' ? 'auto' : 'ltr'}>
-            <code>
-              {l.kind === 'in' && <span className="term-prompt">$ </span>}
-              {l.text}
-            </code>
-          </pre>
-        ))}
-        <form onSubmit={submit} className="term-form">
-          <label className="term-prompt" htmlFor="term-input">
-            $
-          </label>
-          <input
-            id="term-input"
-            ref={inputRef}
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onKeyDown={onKeyDown}
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            enterKeyHint="send"
-            aria-label={T.inputLabel}
-            placeholder={T.placeholder}
-          />
-        </form>
-      </div>
-      <div className="term-chips">
+    <>
+      <section ref={screenRef} className={flat ? 'term is-flat' : 'term'} aria-label={T.title} translate="no" dir="ltr" onClick={toPrompt}>
+        <p className="term-bar">
+          <i />
+          <i />
+          <i />
+          charbel@dev: ~
+        </p>
+        <div className="term-body" ref={bodyRef} aria-live="polite">
+          {lines.map((l) => (
+            <pre key={l.id} className={l.kind === 'in' ? 'term-in' : 'term-out'} dir={l.kind === 'out' && lang === 'ar' ? 'auto' : 'ltr'}>
+              <code>
+                {l.kind === 'in' && <span className="term-prompt">$ </span>}
+                {l.text}
+              </code>
+            </pre>
+          ))}
+          <form onSubmit={submit} className="term-form">
+            <label className="term-prompt" htmlFor="term-input">
+              $
+            </label>
+            <input
+              id="term-input"
+              ref={inputRef}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              onKeyDown={onKeyDown}
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              enterKeyHint="send"
+              aria-label={T.inputLabel}
+              placeholder={T.placeholder}
+            />
+          </form>
+        </div>
+      </section>
+      <div className="term-hud" dir="ltr">
         {chips.map((c) => (
           <button key={c} type="button" onClick={() => run(c)}>
             {c}
           </button>
         ))}
+        <button type="button" className="term-leave" onClick={onClose}>
+          {T.close}
+        </button>
       </div>
-    </dialog>
+    </>
   )
 }
