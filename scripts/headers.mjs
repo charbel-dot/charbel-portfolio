@@ -14,11 +14,12 @@ const hashes = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' ${hashes.join(' ')}`,
+  // the two cloudflareinsights hosts are Cloudflare Web Analytics, which Cloudflare adds to the page itself
+  `script-src 'self' https://static.cloudflareinsights.com ${hashes.join(' ')}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  "connect-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "base-uri 'self'",
