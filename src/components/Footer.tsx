@@ -18,7 +18,10 @@ export default function Footer() {
       el.style.fontSize = '100px'
       const spans = Array.from(el.querySelectorAll('span'))
       const stacked = getComputedStyle(spans[0]).display === 'block'
-      const w = stacked ? Math.max(...spans.map((s) => s.getBoundingClientRect().width)) : el.scrollWidth
+      // the words themselves: the paragraph is never narrower than the page
+      const words = document.createRange()
+      words.selectNodeContents(el)
+      const w = stacked ? Math.max(...spans.map((s) => s.getBoundingClientRect().width)) : words.getBoundingClientRect().width
       const avail = el.clientWidth
       if (w > 0) el.style.fontSize = `${Math.floor((100 * avail) / w) - 0.5}px`
     }

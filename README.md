@@ -11,7 +11,6 @@ The lamp, mug, plant and beanbag (with its cat) are small toys. The scene code l
 
 - React 19, TypeScript, Vite
 - three.js for the 3D desk (lazy-loaded; a pre-rendered poster shows first)
-- [`@lucasmarkes/hairline`](https://github.com/lucasmarkes/hairline) figures in the services section (lazy-loaded)
 - Self-hosted fonts: Switzer (Latin), IBM Plex Sans Arabic (Arabic)
 - Hosted on Cloudflare, deployed from GitHub
 

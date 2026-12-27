@@ -60,7 +60,7 @@ export default function Cursor() {
         seen = true
       }
       el.classList.add('is-on')
-      const over = target.closest?.('a, button') || (target as HTMLElement).style?.cursor === 'pointer'
+      const over = target.closest?.('a, button, summary') || (target as HTMLElement).style?.cursor === 'pointer'
       el.classList.toggle('is-over', !!over)
       el.classList.toggle('is-text', !!target.closest?.('input'))
       wake()

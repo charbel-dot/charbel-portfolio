@@ -69,7 +69,12 @@ type Copy = {
     beirut: (time: string, phase: string) => string
     phases: { night: string; dawn: string; day: string; dusk: string }
   }
-  services: { heading: string; hint: string; groups: ServiceGroup[] }
+  services: {
+    heading: string
+    lead: string
+    demo: Record<'product' | 'place' | 'placed' | 'stock' | 'order' | 'invoiced' | 'waiting' | 'travelling' | 'done', string>
+    groups: ServiceGroup[]
+  }
   work: { heading: string; sample: string; shots: Record<Project['id'], [string, string]>; projects: Project[] }
   about: {
     heading: string
@@ -79,7 +84,7 @@ type Copy = {
     facts: { label: string; value: string }[]
     photoAlt: string
   }
-  places: { heading: string; corniche: string; cedar: string; bay: string; note: string }
+  places: { heading: string; corniche: string; bay: string; note: string; cities: string[] }
   contact: {
     heading: string
     lead: string
@@ -92,7 +97,6 @@ type Copy = {
     greetingLabel: string
     mailSubject: string
     waText: string
-    photoAlt: string
   }
   footer: {
     contact: string
@@ -207,7 +211,7 @@ const en: Copy = {
       print: {
         title: 'The cedar',
         body: 'The cedar of Lebanon, the tree on the flag. The oldest still grow in the Cedars of God forest, high on Mount Lebanon.',
-        actions: [{ label: 'See the photo', href: '#places' }],
+        actions: [{ label: 'See the photo', href: '#about' }],
       },
     },
     zones: [
@@ -250,7 +254,18 @@ const en: Copy = {
   },
   services: {
     heading: 'What I do',
-    hint: 'Point at any line to read what it means.',
+    lead: 'Place an order and follow it through everything I build.',
+    demo: {
+      product: 'Olive oil soap',
+      place: 'Place an order',
+      placed: 'Order placed',
+      stock: 'In stock',
+      order: 'Order',
+      invoiced: 'Invoice sent',
+      waiting: 'Waiting for an order',
+      travelling: 'Your order is on its way through.',
+      done: 'Done: sold, invoiced and backed up.',
+    },
     groups: [
       {
         id: 'web',
@@ -347,9 +362,9 @@ const en: Copy = {
   places: {
     heading: 'Working from Lebanon',
     corniche: 'Beirut’s Corniche, seen from the sea.',
-    cedar: 'A cedar in the Cedars of God, Mount Lebanon.',
     bay: 'Zaytunay Bay, Beirut, after dark.',
     note: 'Beirut is never more than two hours from Gulf time, so our calls happen inside your working day.',
+    cities: ['Beirut', 'Riyadh', 'Dubai'],
   },
   contact: {
     heading: 'Start a project',
@@ -363,7 +378,6 @@ const en: Copy = {
     greetingLabel: 'Say hello by email',
     mailSubject: 'New project',
     waText: 'Hi Charbel, I have a project in mind.',
-    photoAlt: 'Zaytunay Bay in Beirut at night, towers lit over the marina.',
   },
   footer: {
     contact: 'Contact',
@@ -493,7 +507,7 @@ const ar: Copy = {
       print: {
         title: 'الأرزة',
         body: 'أرزة لبنان، الشجرة التي على العلم. أقدمها ما زال ينمو في غابة أرز الربّ، عالياً في جبل لبنان.',
-        actions: [{ label: 'شاهد الصورة', href: '#places' }],
+        actions: [{ label: 'شاهد الصورة', href: '#about' }],
       },
     },
     zones: [
@@ -536,7 +550,18 @@ const ar: Copy = {
   },
   services: {
     heading: 'ماذا أقدّم',
-    hint: 'مرّر المؤشر على أي سطر لتقرأ معناه.',
+    lead: 'اطلب منتجاً وتابع الطلب عبر كل ما أبنيه.',
+    demo: {
+      product: 'صابون زيت الزيتون',
+      place: 'أرسل طلباً',
+      placed: 'تم الطلب',
+      stock: 'في المخزون',
+      order: 'طلب',
+      invoiced: 'أُرسلت الفاتورة',
+      waiting: 'بانتظار طلب',
+      travelling: 'طلبك في الطريق.',
+      done: 'تم: بيع وفاتورة ونسخة احتياطية.',
+    },
     groups: [
       {
         id: 'web',
@@ -633,9 +658,9 @@ const ar: Copy = {
   places: {
     heading: 'أعمل من لبنان',
     corniche: 'كورنيش بيروت من البحر.',
-    cedar: 'أرزة في غابة أرز الربّ، جبل لبنان.',
     bay: 'خليج الزيتونة في بيروت ليلاً.',
     note: 'لا يبعد توقيت بيروت عن توقيت الخليج أكثر من ساعتين، فتكون اتصالاتنا ضمن يوم عملك.',
+    cities: ['بيروت', 'الرياض', 'دبي'],
   },
   contact: {
     heading: 'ابدأ مشروعاً',
@@ -649,7 +674,6 @@ const ar: Copy = {
     greetingLabel: 'قل مرحباً بالبريد',
     mailSubject: 'مشروع جديد',
     waText: 'مرحباً شربل، لديّ مشروع في بالي.',
-    photoAlt: 'خليج الزيتونة في بيروت ليلاً، الأبراج مضاءة فوق المرفأ.',
   },
   footer: {
     contact: 'تواصل',

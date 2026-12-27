@@ -25,6 +25,14 @@ A mint companion trails the real cursor (which always stays). The pointer is a l
 dimmed work screens, and floods the contact rows from where it enters. Buttons lean towards it.
 Mouse only; off for touch and reduced motion.
 
+## Sections
+
+What I do: three whole fields side by side (grey, mint, deep green), one per service, joined by a working demo. "Place an
+order" sells one bar of soap: the dot carries it to the business system (stock falls, invoice sent) and on to the server
+log. It plays once by itself. The detail lives in native disclosure rows under each field.
+About: one large statement beside the cedar, edge to edge. Lebanon: the Corniche edge to edge, then live clocks for
+Beirut, Riyadh and Dubai. Contact: every row is a link; status sits beside the heading.
+
 ## Tokens
 
 | Role | Light | Dark |
@@ -43,7 +51,7 @@ Mint is used as whole fields only: the hero, the primary button, the "Say hello"
 ## Type
 
 One family, Switzer (400/500/600); IBM Plex Sans Arabic for Arabic. The hero name at 14.1vw (26vw stacked on phones, 13vw / 30vw in Arabic); work titles at 10.6vw.
-Steps: small, body, lead, head, display. No monospace except inside the working terminal.
+Steps: small, body, lead, head, display. Section headings run to 5.5rem. No monospace except the working terminal and the server log.
 
 ## Rules kept
 

@@ -22,26 +22,19 @@ export default function Contact() {
         <h2 id="contact-h" className="section-h" data-reveal style={s(0)}>
           {c.heading}
         </h2>
-        <p className="contact-lead" data-reveal style={s(1)}>
-          {c.lead}
-        </p>
+        <div className="contact-lead" data-reveal style={s(1)}>
+          <p>{c.lead}</p>
+          <p className="contact-status">
+            {c.status}
+            <span>{c.place(label)}</span>
+          </p>
+        </div>
       </div>
       <ul className="contact-rows">
         <li className="contact-row" data-reveal style={s(1)}>
           <a href={mailto(c.mailSubject)} dir="ltr">
             {c.email}
           </a>
-          <img
-            className="contact-photo"
-            src="/images/zaytunay-square-240.webp"
-            srcSet="/images/zaytunay-square-240.webp 240w, /images/zaytunay-square.webp 480w"
-            sizes="112px"
-            width="480"
-            height="480"
-            alt={c.photoAlt}
-            loading="lazy"
-            decoding="async"
-          />
         </li>
         <li className="contact-row" data-reveal style={s(2)}>
           <a href={whatsapp(c.waText)} target="_blank" rel="noopener">
@@ -53,13 +46,7 @@ export default function Contact() {
             {c.instagram}
           </a>
         </li>
-        <li className="contact-row contact-row-quiet" data-reveal style={s(4)}>
-          <span>{c.place(label)}</span>
-        </li>
-        <li className="contact-row contact-row-quiet" data-reveal style={s(5)}>
-          <span>{c.status}</span>
-        </li>
-        <li className="contact-row contact-row-greet" data-reveal style={s(6)}>
+        <li className="contact-row contact-row-greet" data-reveal style={s(4)}>
           <a href={mailto(c.mailSubject)} aria-label={c.greetingLabel}>
             <span>{c.greeting}</span>
             <span className="contact-go">
